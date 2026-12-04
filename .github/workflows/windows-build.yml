@@ -4,9 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "source_parts/**"
-      - "app_icon64_b64/**"
-      - ".github/workflows/windows-build.yml"
+      - "build_trigger.txt"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +28,7 @@ jobs:
           python -c "import base64,gzip,pathlib; parts=sorted(pathlib.Path('source_parts').glob('*.b64')); data=''.join(p.read_text() for p in parts); pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(data)))"
           if ((Get-Item "Download_Manager.py").Length -lt 70000) { throw "Source archive did not decode completely." }
           python -m py_compile Download_Manager.py
+          if (-not (Select-String -Path "Download_Manager.py" -Pattern "scale=1280:720")) { throw "Expected 1280x720 thumbnail logic was not found in source." }
 
       - name: Restore supplied Windows icon
         shell: pwsh
@@ -70,10 +69,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release create v1.0.1 `
+          gh release create v1.0.2 `
             "dist/PlaylistDownloadManager.exe" `
             "dist/PlaylistDownloadManager.exe.sha256" `
             --repo "${{ github.repository }}" `
-            --title "Playlist Download Manager v1.0.1" `
+            --title "Playlist Download Manager v1.0.2" `
             --notes-file "RELEASE_NOTES.md" `
             --latest
