@@ -23,7 +23,7 @@ The blue download-folder logo supplied for this project is included in the Windo
 GitHub Actions builds the application on a Windows runner:
 
 1. Restore the base Python source from `source_parts/`.
-2. Apply `apply_build_patch.py`, which sets the app version and creates 1280 × 720 (16:9) audio artwork.
+2. Apply `apply_build_patch.py`, which replaces the square-cropped audio artwork with a 1280 × 720 (16:9) image.
 3. Restore the supplied Windows icon.
 4. Install the application and packaging dependencies.
 5. Build a single-file Windows executable with PyInstaller, using `app_icon.ico` as the executable icon and bundling it for the application window.
