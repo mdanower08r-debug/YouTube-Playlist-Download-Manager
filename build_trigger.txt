@@ -1,1 +1,1 @@
-Diagnostic run for applying v1.0.2 1280x720 artwork patch.
+Build v1.0.2: replace square audio artwork with a 1280x720 (16:9) thumbnail.
