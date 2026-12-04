@@ -8,6 +8,12 @@ Open the [latest GitHub Release](https://github.com/mdanower08r-debug/YouTube-Pl
 
 Target: Windows 10/11, 64-bit. The executable is packaged as a single file; a separate Python installation is not required.
 
+## Mobile music-player thumbnail artwork
+
+When **Embed thumbnail as album cover** is enabled for MP3, M4A, FLAC, or OPUS downloads, the app converts the YouTube artwork to a JPEG canvas of exactly **1280 × 720 pixels (16:9)** before embedding it in the audio file.
+
+The full thumbnail is preserved. Non-16:9 artwork is fitted inside the 16:9 canvas and padded with black bars rather than being cropped. A mobile music player may still crop or display embedded artwork differently depending on that player's own UI.
+
 ## Application icon
 
 The blue download-folder logo supplied for this project is included in the Windows build. It is embedded as the executable's Windows icon and bundled for the app window icon. The source icon data is stored in `app_icon64_b64/` and reconstructed by the Windows build workflow.
