@@ -6,6 +6,7 @@ Standalone 64-bit Windows desktop build for Windows 10/11.
 - The supplied blue download-folder logo is embedded as the Windows executable icon.
 - The same icon is bundled with the app and applied to its desktop window.
 - The application is rebuilt as a single-file, windowed executable.
+- The embedded Windows icon resource was checked against the icon image used in the build.
 - A SHA-256 checksum is included for integrity verification.
 
 ### Download
