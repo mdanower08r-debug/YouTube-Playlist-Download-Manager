@@ -22,12 +22,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
 
       - name: Restore application source
         shell: pwsh
         run: |
-          python -c "import base64,gzip,pathlib; pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(pathlib.Path('source_bundle.b64').read_text())))"
+          python -c "import base64,gzip,pathlib; p=pathlib.Path('Download_Manager.py'); p.write_bytes(gzip.decompress(base64.b64decode(pathlib.Path('source_bundle.b64').read_text())))"
+          if ((Get-Item "Download_Manager.py").Length -lt 50000) { throw "Source archive did not decode completely." }
+          python -m py_compile Download_Manager.py
 
       - name: Install application and packaging dependencies
         run: |
