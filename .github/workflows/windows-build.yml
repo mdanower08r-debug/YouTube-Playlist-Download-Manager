@@ -1,0 +1,49 @@
+name: Build Windows executable
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "source_bundle.b64"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Restore application source
+        shell: pwsh
+        run: |
+          python -c "import base64,gzip,pathlib; pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(pathlib.Path('source_bundle.b64').read_text())))"
+
+      - name: Install application and packaging dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "yt-dlp[default]" psutil mutagen imageio-ffmpeg pyinstaller
+
+      - name: Build standalone Windows executable
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name PlaylistDownloadManager --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all imageio_ffmpeg --collect-all certifi --collect-all mutagen --hidden-import psutil Download_Manager.py
+          if (!(Test-Path "dist/PlaylistDownloadManager.exe")) { throw "Executable was not created." }
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlaylistDownloadManager-Windows-x64
+          path: dist/PlaylistDownloadManager.exe
+          if-no-files-found: error
+          retention-days: 30
