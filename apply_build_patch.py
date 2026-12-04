@@ -13,6 +13,14 @@ source, version_count = re.subn(
     source,
 )
 if version_count != 1:
+    print("Version-related source lines:")
+    for line in source.splitlines():
+        if "VERSION" in line.upper() or "Version " in line:
+            print(line[:240])
+    print("Thumbnail-related source lines:")
+    for line in source.splitlines():
+        if any(term in line.lower() for term in ("thumbnail", "postprocessor_args", "crop=", "square jpg")):
+            print(line[:260])
     raise SystemExit(f"Expected one APP_VERSION assignment, found {version_count}")
 
 # Clarify the dimensions in the audio artwork option.
