@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -42,10 +42,31 @@ jobs:
           if (!(Test-Path "dist/PlaylistDownloadManager.exe")) { throw "Executable was not created." }
           if ((Get-Item "dist/PlaylistDownloadManager.exe").Length -lt 10000000) { throw "Executable looks unexpectedly small." }
 
-      - name: Upload Windows executable
+      - name: Create SHA-256 checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "dist/PlaylistDownloadManager.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  PlaylistDownloadManager.exe" | Set-Content "dist/PlaylistDownloadManager.exe.sha256" -Encoding ascii
+
+      - name: Upload Windows build artifact
         uses: actions/upload-artifact@v4
         with:
           name: PlaylistDownloadManager-Windows-x64
-          path: dist/PlaylistDownloadManager.exe
+          path: |
+            dist/PlaylistDownloadManager.exe
+            dist/PlaylistDownloadManager.exe.sha256
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish executable to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create v1.0.0 `
+            "dist/PlaylistDownloadManager.exe" `
+            "dist/PlaylistDownloadManager.exe.sha256" `
+            --repo "${{ github.repository }}" `
+            --title "Playlist Download Manager v1.0.0" `
+            --notes-file "RELEASE_NOTES.md" `
+            --latest
