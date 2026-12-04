@@ -1,0 +1,27 @@
+name: Sync latest release notes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "RELEASE_NOTES.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Update GitHub Release description
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit v1.0.1 \
+            --repo "${{ github.repository }}" \
+            --title "Playlist Download Manager v1.0.1" \
+            --notes-file "RELEASE_NOTES.md"
