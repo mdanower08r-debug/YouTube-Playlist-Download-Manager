@@ -22,11 +22,12 @@ The blue download-folder logo supplied for this project is included in the Windo
 
 GitHub Actions builds the application on a Windows runner:
 
-1. Restore the Python source and the supplied icon.
-2. Install the application and packaging dependencies.
-3. Build a single-file Windows executable with PyInstaller, using `app_icon.ico` as the executable icon and bundling it for the application window.
-4. Generate a SHA-256 checksum.
-5. Publish the executable and checksum to GitHub Releases.
+1. Restore the base Python source from `source_parts/`.
+2. Apply `apply_build_patch.py`, which sets the app version and creates 1280 × 720 (16:9) audio artwork.
+3. Restore the supplied Windows icon.
+4. Install the application and packaging dependencies.
+5. Build a single-file Windows executable with PyInstaller, using `app_icon.ico` as the executable icon and bundling it for the application window.
+6. Generate a SHA-256 checksum and publish both files to GitHub Releases.
 
 To start a new build, open **Actions → Build Windows executable → Run workflow**.
 
