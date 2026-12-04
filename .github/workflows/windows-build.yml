@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "source_parts/**"
+      - "app_icon64_b64/**"
       - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 
@@ -30,15 +31,21 @@ jobs:
           if ((Get-Item "Download_Manager.py").Length -lt 70000) { throw "Source archive did not decode completely." }
           python -m py_compile Download_Manager.py
 
+      - name: Restore supplied Windows icon
+        shell: pwsh
+        run: |
+          python -c "import base64,pathlib; parts=sorted(pathlib.Path('app_icon64_b64').glob('*.txt')); data=''.join(p.read_text(encoding='ascii').strip() for p in parts); raw=base64.b64decode(data,validate=True); pathlib.Path('app_icon.ico').write_bytes(raw)"
+          python -c "import pathlib,struct; b=pathlib.Path('app_icon.ico').read_bytes(); assert b[:6] == struct.pack('<HHH',0,1,1), 'Invalid ICO header'; assert len(b) > 1000, 'Icon file is incomplete'; print('Restored app_icon.ico:',len(b),'bytes')"
+
       - name: Install application and packaging dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install "yt-dlp[default]" psutil mutagen imageio-ffmpeg pyinstaller
 
-      - name: Build standalone Windows executable
+      - name: Build standalone Windows executable with supplied logo
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name PlaylistDownloadManager --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all imageio_ffmpeg --collect-all certifi --collect-all mutagen --hidden-import psutil Download_Manager.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name PlaylistDownloadManager --icon app_icon.ico --add-data "app_icon.ico;." --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all imageio_ffmpeg --collect-all certifi --collect-all mutagen --hidden-import psutil Download_Manager.py
           if (!(Test-Path "dist/PlaylistDownloadManager.exe")) { throw "Executable was not created." }
           if ((Get-Item "dist/PlaylistDownloadManager.exe").Length -lt 10000000) { throw "Executable looks unexpectedly small." }
 
@@ -63,10 +70,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release create v1.0.0 `
+          gh release create v1.0.1 `
             "dist/PlaylistDownloadManager.exe" `
             "dist/PlaylistDownloadManager.exe.sha256" `
             --repo "${{ github.repository }}" `
-            --title "Playlist Download Manager v1.0.0" `
+            --title "Playlist Download Manager v1.0.1" `
             --notes-file "RELEASE_NOTES.md" `
             --latest
