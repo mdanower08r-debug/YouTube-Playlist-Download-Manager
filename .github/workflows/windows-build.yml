@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "source_bundle.b64"
+      - "source_parts/**"
       - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 
@@ -26,8 +26,8 @@ jobs:
       - name: Restore application source
         shell: pwsh
         run: |
-          python -c "import base64,gzip,pathlib; p=pathlib.Path('Download_Manager.py'); p.write_bytes(gzip.decompress(base64.b64decode(pathlib.Path('source_bundle.b64').read_text())))"
-          if ((Get-Item "Download_Manager.py").Length -lt 50000) { throw "Source archive did not decode completely." }
+          python -c "import base64,gzip,pathlib; parts=sorted(pathlib.Path('source_parts').glob('*.b64')); data=''.join(p.read_text() for p in parts); pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(data)))"
+          if ((Get-Item "Download_Manager.py").Length -lt 70000) { throw "Source archive did not decode completely." }
           python -m py_compile Download_Manager.py
 
       - name: Install application and packaging dependencies
@@ -40,6 +40,7 @@ jobs:
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed --name PlaylistDownloadManager --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all imageio_ffmpeg --collect-all certifi --collect-all mutagen --hidden-import psutil Download_Manager.py
           if (!(Test-Path "dist/PlaylistDownloadManager.exe")) { throw "Executable was not created." }
+          if ((Get-Item "dist/PlaylistDownloadManager.exe").Length -lt 10000000) { throw "Executable looks unexpectedly small." }
 
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
