@@ -1,0 +1,1 @@
+Build Playlist Download Manager v1.0.2 with 1280x720 (16:9) embedded audio artwork.
