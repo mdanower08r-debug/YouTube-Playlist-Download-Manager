@@ -1,1 +1,39 @@
-# YouTube-Playlist-Download-Manager
+# YouTube Playlist Download Manager
+
+A Windows desktop application for managing video and playlist downloads.
+
+## Download the Windows application
+
+Open the [latest GitHub Release](https://github.com/mdanower08r-debug/YouTube-Playlist-Download-Manager/releases/latest) and download `PlaylistDownloadManager.exe`.
+
+Target: Windows 10/11, 64-bit. The executable is packaged as a single file; a separate Python installation is not required.
+
+## Application icon
+
+The blue download-folder logo supplied for this project is included in the Windows build. It is embedded as the executable's Windows icon and bundled for the app window icon. The source icon data is stored in `app_icon64_b64/` and reconstructed by the Windows build workflow.
+
+## Build
+
+GitHub Actions builds the application on a Windows runner:
+
+1. Restore the Python source and the supplied icon.
+2. Install the application and packaging dependencies.
+3. Build a single-file Windows executable with PyInstaller, using `app_icon.ico` as the executable icon and bundling it for the application window.
+4. Generate a SHA-256 checksum.
+5. Publish the executable and checksum to GitHub Releases.
+
+To start a new build, open **Actions → Build Windows executable → Run workflow**.
+
+## Verify the download
+
+The release includes `PlaylistDownloadManager.exe.sha256`. On Windows PowerShell, run:
+
+```powershell
+Get-FileHash .\PlaylistDownloadManager.exe -Algorithm SHA256
+```
+
+Compare the result with the hash in the checksum file.
+
+## Security
+
+This application is unsigned. New or packed PyInstaller applications can receive antivirus detections, but a small number of detections is not proof that a file is safe or malicious. Do not disable antivirus protection or bypass warnings to run the application. Review detections independently.
