@@ -16,11 +16,9 @@ The full thumbnail is preserved. Non-16:9 artwork is fitted inside the 16:9 canv
 
 ## Quick-start tutorial
 
-Follow this six-step visual guide to launch the app, add YouTube video or playlist links, choose audio/video settings, select a save folder, enable 1280 × 720 (16:9) music cover art, and start downloads.
+**Watch the narrated tutorial video:** [PlaylistDownloadManager_Tutorial.mp4](https://github.com/mdanower08r-debug/YouTube-Playlist-Download-Manager/releases/download/v1.0.2/PlaylistDownloadManager_Tutorial.mp4)
 
-![Playlist Download Manager six-step tutorial](docs/PlaylistDownloadManager_Tutorial.svg)
-
-You can also [open or download the tutorial image directly](docs/PlaylistDownloadManager_Tutorial.svg).
+The video walks through opening the app, adding URLs, choosing audio/video formats, setting the save folder, enabling mobile music cover art, and starting the download queue. An accessible step-by-step graphic is included below.
 
 ## Application icon
 
