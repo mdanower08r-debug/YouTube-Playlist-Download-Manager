@@ -1,0 +1,57 @@
+name: Build accurate silent tutorial video
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tutorial_rebuild_trigger.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tutorial:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Tk, screen capture and video tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb xauth python3-tk python3-pil python3-numpy python3-xlib fonts-dejavu-core
+
+      - name: Restore the exact application source
+        run: |
+          python3 -c "import base64,gzip,pathlib; parts=sorted(pathlib.Path('source_parts').glob('*.b64')); data=''.join(p.read_text() for p in parts); pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(data)))"
+          python3 apply_build_patch.py
+          python3 -m py_compile Download_Manager.py
+
+      - name: Restore the supplied Windows icon
+        run: |
+          python3 -c "import base64,pathlib; parts=sorted(pathlib.Path('app_icon64_b64').glob('*.txt')); data=''.join(p.read_text(encoding='ascii').strip() for p in parts); pathlib.Path('app_icon.ico').write_bytes(base64.b64decode(data,validate=True))"
+
+      - name: Capture the real application UI and render the silent MP4
+        run: |
+          xvfb-run -a -s "-screen 0 1600x900x24" python3 scripts/create_accurate_tutorial_video.py
+          test -s PlaylistDownloadManager_Accurate_Realistic_Tutorial_Silent.mp4
+          streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 PlaylistDownloadManager_Accurate_Realistic_Tutorial_Silent.mp4 | tr -d '\r')
+          test "$streams" = "video"
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json PlaylistDownloadManager_Accurate_Realistic_Tutorial_Silent.mp4
+
+      - name: Upload the MP4 as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlaylistDownloadManager-Accurate-Silent-Tutorial
+          path: PlaylistDownloadManager_Accurate_Realistic_Tutorial_Silent.mp4
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach the accurate video to the v1.0.2 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.0.2 PlaylistDownloadManager_Accurate_Realistic_Tutorial_Silent.mp4 \
+            --repo "${{ github.repository }}" \
+            --clobber
