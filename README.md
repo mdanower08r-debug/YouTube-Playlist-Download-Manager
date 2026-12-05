@@ -14,6 +14,14 @@ When **Embed thumbnail as album cover** is enabled for MP3, M4A, FLAC, or OPUS d
 
 The full thumbnail is preserved. Non-16:9 artwork is fitted inside the 16:9 canvas and padded with black bars rather than being cropped. A mobile music player may still crop or display embedded artwork differently depending on that player's own UI.
 
+## Quick-start tutorial
+
+Follow this six-step visual guide to launch the app, add YouTube video or playlist links, choose audio/video settings, select a save folder, enable 1280 × 720 (16:9) music cover art, and start downloads.
+
+![Playlist Download Manager six-step tutorial](docs/PlaylistDownloadManager_Tutorial.svg)
+
+You can also [open or download the tutorial image directly](docs/PlaylistDownloadManager_Tutorial.svg).
+
 ## Application icon
 
 The blue download-folder logo supplied for this project is included in the Windows build. It is embedded as the executable's Windows icon and bundled for the app window icon. The source icon data is stored in `app_icon64_b64/` and reconstructed by the Windows build workflow.
