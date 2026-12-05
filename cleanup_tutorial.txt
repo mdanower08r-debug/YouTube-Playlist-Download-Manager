@@ -1,0 +1,1 @@
+Remove tutorial media from GitHub release and Actions artifacts.
