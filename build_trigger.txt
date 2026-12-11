@@ -1,1 +1,1 @@
-Build v1.0.2: replace square audio artwork with a 1280x720 (16:9) thumbnail.
+Build Playlist Download Manager v1.0.3 with futuristic midnight dark UI, cyan accents, original app icon, and 1280x720 mobile artwork.
