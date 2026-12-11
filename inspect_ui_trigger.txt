@@ -1,1 +1,1 @@
-Inspect builder code for full dark theme redesign (UTF-8 retry).
+Inspect source color constants, toolbar widgets, and status panel for dark styling.
