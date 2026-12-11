@@ -1,1 +1,1 @@
-Inspect current UI source before adding futuristic dark theme.
+Inspect app source for dark theme styling details (retry).
