@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Restore and print UI source sections
+      - name: Restore and print selected UI source sections
         shell: pwsh
         run: |
           python -c "import base64,gzip,pathlib; p=sorted(pathlib.Path('source_parts').glob('*.b64')); pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(''.join(x.read_text() for x in p))))"
@@ -27,12 +27,10 @@ jobs:
           sys.stdout.reconfigure(encoding='utf-8')
           from pathlib import Path
           s=Path('Download_Manager.py').read_text(encoding='utf-8').splitlines()
-          starts=[i for i,line in enumerate(s) if line.startswith('    def _build_')]
-          print('BUILD METHODS:',[(i+1,s[i].strip()) for i in starts])
-          ranges=[(max(0,i-1),min(len(s),i+80)) for i in starts]
+          ranges=[(0,150),(530,615),(788,890)]
           for a,b in ranges:
-              print(f"--- SOURCE LINES {a+1}-{b} ---")
-              for i in range(a,b): print(f"{i+1}: {s[i]}")
+              print(f"--- SOURCE LINES {a+1}-{min(b,len(s))} ---")
+              for i in range(a,min(b,len(s))): print(f"{i+1}: {s[i]}")
           '@ | Set-Content -Encoding utf8 inspect_source.py
           $env:PYTHONIOENCODING = "utf-8"
           python inspect_source.py
