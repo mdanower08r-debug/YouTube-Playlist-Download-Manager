@@ -28,12 +28,14 @@ jobs:
           python -c "import base64,gzip,pathlib; parts=sorted(pathlib.Path('source_parts').glob('*.b64')); data=''.join(p.read_text() for p in parts); pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(data)))"
           if ((Get-Item "Download_Manager.py").Length -lt 70000) { throw "Source archive did not decode completely." }
 
-      - name: Apply 1280x720 mobile artwork update
+      - name: Apply 1280x720 artwork and dark UI updates
         shell: pwsh
         run: |
           python apply_build_patch.py
+          python apply_dark_theme.py
           python -m py_compile Download_Manager.py
           if (-not (Select-String -Path "Download_Manager.py" -Pattern "scale=1280:720")) { throw "1280x720 thumbnail filter was not applied." }
+          if (-not (Select-String -Path "Download_Manager.py" -Pattern 'background="#0b1220"')) { throw "Dark theme was not applied." }
           if (Select-String -Path "Download_Manager.py" -Pattern "crop='min\(iw,ih\)'") { throw "Legacy square crop remains in source." }
 
       - name: Restore supplied Windows icon
@@ -75,10 +77,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release create v1.0.2 `
+          gh release create v1.0.3 `
             "dist/PlaylistDownloadManager.exe" `
             "dist/PlaylistDownloadManager.exe.sha256" `
             --repo "${{ github.repository }}" `
-            --title "Playlist Download Manager v1.0.2" `
+            --title "Playlist Download Manager v1.0.3" `
             --notes-file "RELEASE_NOTES.md" `
             --latest
