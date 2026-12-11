@@ -1,0 +1,38 @@
+name: Inspect app UI source for theme redesign
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "inspect_ui_trigger.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore and print UI source sections
+        shell: pwsh
+        run: |
+          python -c "import base64,gzip,pathlib; p=sorted(pathlib.Path('source_parts').glob('*.b64')); pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(''.join(x.read_text() for x in p))))"
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('Download_Manager.py').read_text(encoding='utf-8').splitlines()
+          terms=('class App','def __init__','def _build','def _make','ttk.Style','style.theme','Tk(','Toplevel','background','bg=')
+          hits=[i for i,line in enumerate(s) if any(term in line for term in terms)]
+          ranges=[]
+          for i in hits:
+              a=max(0,i-3); b=min(len(s),i+24)
+              if ranges and a <= ranges[-1][1]+2: ranges[-1]=(ranges[-1][0],max(ranges[-1][1],b))
+              else: ranges.append((a,b))
+          for a,b in ranges:
+              print(f"--- SOURCE LINES {a+1}-{b} ---")
+              for i in range(a,b): print(f"{i+1}: {s[i]}")
+          PY
