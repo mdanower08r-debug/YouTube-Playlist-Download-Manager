@@ -1,1 +1,1 @@
-Inspect app source for dark theme styling details (retry).
+Inspect builder code for full dark theme redesign (UTF-8 retry).
