@@ -8,6 +8,10 @@ Open the [latest GitHub Release](https://github.com/mdanower08r-debug/YouTube-Pl
 
 Target: Windows 10/11, 64-bit. The executable is packaged as a single file; a separate Python installation is not required.
 
+## Interface theme
+
+Version 1.0.3 introduces a futuristic dark interface with midnight-navy surfaces, cyan highlights, high-contrast text, dark queue and log panels, styled menus, tabs, fields and dropdowns. The existing downloader controls and behavior are preserved.
+
 ## Mobile music-player thumbnail artwork
 
 When **Embed thumbnail as album cover** is enabled for MP3, M4A, FLAC, or OPUS downloads, the app converts the YouTube artwork to a JPEG canvas of exactly **1280 × 720 pixels (16:9)** before embedding it in the audio file.
@@ -23,11 +27,12 @@ The blue download-folder logo supplied for this project is included in the Windo
 GitHub Actions builds the application on a Windows runner:
 
 1. Restore the base Python source from `source_parts/`.
-2. Apply `apply_build_patch.py`, which replaces the square-cropped audio artwork with a 1280 × 720 (16:9) image.
-3. Restore the supplied Windows icon.
-4. Install the application and packaging dependencies.
-5. Build a single-file Windows executable with PyInstaller, using `app_icon.ico` as the executable icon and bundling it for the application window.
-6. Generate a SHA-256 checksum and publish both files to GitHub Releases.
+2. Apply `apply_build_patch.py` for 1280 × 720 (16:9) audio artwork.
+3. Apply `apply_dark_theme.py` for the midnight dark UI.
+4. Restore the supplied Windows icon.
+5. Install the application and packaging dependencies.
+6. Build a single-file Windows executable with PyInstaller.
+7. Generate a SHA-256 checksum and publish both files to GitHub Releases.
 
 To start a new build, open **Actions → Build Windows executable → Run workflow**.
 
