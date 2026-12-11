@@ -23,17 +23,16 @@ jobs:
         run: |
           python -c "import base64,gzip,pathlib; p=sorted(pathlib.Path('source_parts').glob('*.b64')); pathlib.Path('Download_Manager.py').write_bytes(gzip.decompress(base64.b64decode(''.join(x.read_text() for x in p))))"
           @'
+          import sys
+          sys.stdout.reconfigure(encoding='utf-8')
           from pathlib import Path
           s=Path('Download_Manager.py').read_text(encoding='utf-8').splitlines()
-          terms=('class App','def __init__','def _build','def _make','ttk.Style','style.theme','Tk(','Toplevel','background','bg=')
-          hits=[i for i,line in enumerate(s) if any(term in line for term in terms)]
-          ranges=[]
-          for i in hits:
-              a=max(0,i-2); b=min(len(s),i+35)
-              if ranges and a <= ranges[-1][1]+2: ranges[-1]=(ranges[-1][0],max(ranges[-1][1],b))
-              else: ranges.append((a,b))
+          starts=[i for i,line in enumerate(s) if line.startswith('    def _build_')]
+          print('BUILD METHODS:',[(i+1,s[i].strip()) for i in starts])
+          ranges=[(max(0,i-1),min(len(s),i+80)) for i in starts]
           for a,b in ranges:
               print(f"--- SOURCE LINES {a+1}-{b} ---")
               for i in range(a,b): print(f"{i+1}: {s[i]}")
-          '@ | Set-Content inspect_source.py
+          '@ | Set-Content -Encoding utf8 inspect_source.py
+          $env:PYTHONIOENCODING = "utf-8"
           python inspect_source.py
