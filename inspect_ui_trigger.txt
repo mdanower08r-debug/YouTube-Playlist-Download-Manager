@@ -1,1 +1,0 @@
-Inspect source color constants, toolbar widgets, and status panel for dark styling.
