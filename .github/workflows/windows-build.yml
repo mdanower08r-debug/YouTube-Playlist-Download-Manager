@@ -35,7 +35,7 @@ jobs:
           python apply_dark_theme.py
           python -m py_compile Download_Manager.py
           if (-not (Select-String -Path "Download_Manager.py" -Pattern "scale=1280:720")) { throw "1280x720 thumbnail filter was not applied." }
-          if (-not (Select-String -Path "Download_Manager.py" -Pattern 'background="#0b1220"')) { throw "Dark theme was not applied." }
+          if (-not (Select-String -Path "Download_Manager.py" -Pattern 'BG = "#0b1220"')) { throw "Dark theme was not applied." }
           if (Select-String -Path "Download_Manager.py" -Pattern "crop='min\(iw,ih\)'") { throw "Legacy square crop remains in source." }
 
       - name: Restore supplied Windows icon
