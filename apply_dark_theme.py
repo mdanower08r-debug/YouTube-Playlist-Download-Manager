@@ -117,7 +117,7 @@ src = src.replace('bg="white", highlightthickness=1', 'bg="#0f1a2b", highlightth
 src = src.replace('font=("Consolas", 9), bg="white")',
                   'font=("Consolas", 9), bg="#0f1a2b", fg="#c8d7eb", insertbackground="#e5eefb", selectbackground=SEL, selectforeground="#ffffff")', 1)
 src = src.replace('bg="#e4e8ef"', 'bg="#101b2d"')
-src = src.replace('tk.Frame(self, bg="#e4e8ef", bd=1, relief="sunken")',
+src = src.replace('tk.Frame(self, bg="#101b2d", bd=1, relief="sunken")',
                   'tk.Frame(self, bg="#101b2d", bd=0, relief="flat")')
 # Give both status labels explicit high-contrast text.
 src = src.replace('tk.Label(s, textvariable=self.sb_msg, bg="#101b2d", anchor="w", padx=8)',
